@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>汉字乐园 · Повторение иероглифов</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Serif+SC:wght@600;900&display=swap');
+
+:root{
+  --cream:#FFF9F2;
+  --pink:#FFD9E0;
+  --pink-deep:#FF8FA8;
+  --lav:#E5DEFF;
+  --lav-deep:#A78BFA;
+  --mint:#D4F5E4;
+  --mint-deep:#5FC79B;
+  --sun:#FFE9B8;
+  --sun-deep:#F5B942;
+  --ink:#5A4A5E;
+  --ink-soft:#8B7A90;
+  --white:#FFFFFF;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ---------- decorative background ---------- */
+.bg-blobs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;animation:drift 18s ease-in-out infinite alternate;}
+.blob.b1{width:420px;height:420px;background:var(--pink);top:-120px;left:-100px;}
+.blob.b2{width:380px;height:380px;background:var(--lav);top:30%;right:-140px;animation-delay:-6s;}
+.blob.b3{width:360px;height:360px;background:var(--mint);bottom:-120px;left:20%;animation-delay:-12s;}
+.blob.b4{width:300px;height:300px;background:var(--sun);bottom:10%;right:15%;animation-delay:-3s;}
+@keyframes drift{
+  from{transform:translate(0,0) scale(1);}
+  to{transform:translate(40px,-30px) scale(1.12);}
+}
+.floating-ch{position:fixed;font-family:'Noto Serif SC',serif;color:var(--ink);opacity:.07;font-weight:900;z-index:0;pointer-events:none;user-select:none;animation:floaty 9s ease-in-out infinite;}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-4deg);}50%{transform:translateY(-22px) rotate(5deg);}}
+
+/* ---------- layout ---------- */
+main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:28px 20px 90px;}
+
+/* ---------- header ---------- */
+header{text-align:center;padding:38px 0 26px;}
+.logo-zh{font-family:'Noto Serif SC',serif;font-size:clamp(40px,7vw,64px);font-weight:900;letter-spacing:8px;
+  background:linear-gradient(120deg,var(--pink-deep),var(--lav-deep) 55%,var(--mint-deep));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+header h1{font-size:clamp(20px,3.4vw,30px);font-weight:900;margin-top:6px;}
+header p{color:var(--ink-soft);font-weight:600;margin-top:8px;font-size:15px;}
+
+/* ---------- mode tabs ---------- */
+.tabs{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:26px 0 8px;}
+.tab{
+  border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:16px;
+  padding:13px 26px;border-radius:999px;background:var(--white);color:var(--ink);
+  box-shadow:0 4px 0 rgba(90,74,94,.10), 0 10px 24px rgba(90,74,94,.08);
+  transition:transform .18s ease, box-shadow .18s ease, background .18s;
+  display:flex;align-items:center;gap:8px;
+}
+.tab .dot{width:10px;height:10px;border-radius:50%;}
+.tab:hover{transform:translateY(-3px);}
+.tab.active{color:#fff;}
+.tab.active.t-cards{background:linear-gradient(120deg,var(--pink-deep),#FFB3C6);}
+.tab.active.t-quiz{background:linear-gradient(120deg,var(--lav-deep),#C4B5FD);}
+.tab.active.t-match{background:linear-gradient(120deg,var(--mint-deep),#8FE3C0);}
+.tab.active{box-shadow:0 6px 0 rgba(90,74,94,.12), 0 14px 30px rgba(90,74,94,.18);}
+
+/* ---------- lesson chips ---------- */
+.lessons{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:22px 0 26px;}
+.chip{
+  cursor:pointer;border:2px solid transparent;font-family:'Nunito',sans-serif;font-weight:800;font-size:13.5px;
+  padding:9px 16px;border-radius:16px;background:var(--white);color:var(--ink-soft);
+  box-shadow:0 3px 0 rgba(90,74,94,.08);transition:all .18s;
+}
+.chip:hover{transform:translateY(-2px);}
+.chip.active{color:#fff;transform:translateY(-2px);}
+.chip.active.c0{background:var(--pink-deep);}
+.chip.active.c1{background:var(--sun-deep);}
+.chip.active.c2{background:var(--lav-deep);}
+.chip.active.c3{background:var(--mint-deep);}
+.chip.active.c4{background:#7FB5E8;}
+.chip.active.c5{background:#E8A2C6;}
+
+/* ---------- flashcards ---------- */
+.mode{display:none;}
+.mode.show{display:block;animation:fadeUp .4s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+
+.card-stage{display:flex;flex-direction:column;align-items:center;gap:22px;}
+.progress-wrap{width:min(520px,100%);}
+.progress-bar{height:10px;background:#fff;border-radius:99px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(90,74,94,.12);}
+.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pink-deep),var(--lav-deep));width:0%;transition:width .35s ease;}
+.progress-text{text-align:center;font-weight:800;color:var(--ink-soft);font-size:13px;margin-top:8px;}
+
+.flashcard{width:min(420px,92vw);height:290px;perspective:1200px;cursor:pointer;}
+.fc-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.7,.3,1.1);}
+.flashcard.flipped .fc-inner{transform:rotateY(180deg);}
+.fc-face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 12px 0 rgba(90,74,94,.08), 0 26px 50px rgba(90,74,94,.16);
+  padding:24px;text-align:center;
+}
+.fc-front{background:linear-gradient(150deg,#fff 60%,var(--pink) 140%);}
+.fc-back{background:linear-gradient(150deg,#fff 60%,var(--lav) 140%);transform:rotateY(180deg);}
+.fc-zh{font-family:'Noto Serif SC',serif;font-size:88px;font-weight:900;line-height:1.1;}
+.fc-pinyin{font-size:22px;font-weight:800;color:var(--lav-deep);letter-spacing:1px;}
+.fc-hint{position:absolute;top:16px;right:20px;font-size:12px;font-weight:800;color:var(--ink-soft);opacity:.6;}
+.fc-ru{font-size:26px;font-weight:900;}
+.fc-zh-back{font-family:'Noto Serif SC',serif;font-size:44px;font-weight:900;color:var(--pink-deep);}
+.fc-lesson-tag{position:absolute;top:16px;left:20px;font-size:11.5px;font-weight:800;padding:5px 12px;border-radius:99px;color:#fff;}
+.t-c0 .fc-lesson-tag,.fc-lesson-tag.tag0{background:var(--pink-deep);}
+.tag1{background:var(--sun-deep);}
+.tag2{background:var(--lav-deep);}
+.tag3{background:var(--mint-deep);}
+.tag4{background:#7FB5E8;}
+.tag5{background:#E8A2C6;}
+
+.card-controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;}
+.ctrl-btn{
+  border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;
+  padding:13px 24px;border-radius:999px;background:var(--white);color:var(--ink);
+  box-shadow:0 4px 0 rgba(90,74,94,.10);transition:all .15s;
+}
+.ctrl-btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(90,74,94,.12);}
+.ctrl-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(90,74,94,.10);}
+.ctrl-btn.primary{background:linear-gradient(120deg,var(--pink-deep),#FFB3C6);color:#fff;}
+.ctrl-btn.know{background:linear-gradient(120deg,var(--mint-deep),#8FE3C0);color:#fff;}
+.ctrl-btn.dont{background:linear-gradient(120deg,var(--sun-deep),#FFD37A);color:#fff;}
+
+/* ---------- quiz ---------- */
+.quiz-box{max-width:560px;margin:0 auto;background:var(--white);border-radius:30px;padding:32px 28px;
+  box-shadow:0 12px 0 rgba(90,74,94,.07), 0 26px 50px rgba(90,74,94,.13);}
+.quiz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-weight:800;color:var(--ink-soft);font-size:14px;}
+.quiz-score{background:var(--lav);color:var(--lav-deep);padding:6px 16px;border-radius:99px;}
+.quiz-q-zh{font-family:'Noto Serif SC',serif;font-size:74px;font-weight:900;text-align:center;margin:12px 0 4px;}
+.quiz-q-pinyin{text-align:center;font-weight:800;color:var(--ink-soft);margin-bottom:24px;font-size:16px;}
+.quiz-opts{display:grid;gap:12px;}
+.opt{
+  border:3px solid #F1EAF4;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:17px;
+  padding:15px 20px;border-radius:18px;background:#FDFBFF;color:var(--ink);text-align:left;transition:all .15s;
+  display:flex;align-items:center;gap:12px;
+}
+.opt .key{width:28px;height:28px;border-radius:9px;background:var(--lav);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.opt:hover{border-color:var(--lav-deep);transform:translateX(4px);}
+.opt.correct{border-color:var(--mint-deep);background:var(--mint);animation:pop .35s ease;}
+.opt.correct .key{background:var(--mint-deep);}
+.opt.wrong{border-color:var(--pink-deep);background:var(--pink);animation:shake .4s ease;}
+.opt.wrong .key{background:var(--pink-deep);}
+.opt:disabled{cursor:default;}
+@keyframes pop{50%{transform:scale(1.03);}}
+@keyframes shake{20%,60%{transform:translateX(-6px);}40%,80%{transform:translateX(6px);}}
+.quiz-feedback{text-align:center;font-weight:900;font-size:17px;min-height:26px;margin-top:16px;}
+.quiz-next{margin-top:10px;width:100%;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;
+  font-size:16px;padding:14px;border-radius:16px;background:linear-gradient(120deg,var(--lav-deep),#C4B5FD);color:#fff;display:none;}
+.quiz-next.show{display:block;}
+
+/* ---------- result screen ---------- */
+.result{max-width:480px;margin:30px auto 0;background:var(--white);border-radius:30px;padding:38px 30px;text-align:center;
+  box-shadow:0 12px 0 rgba(90,74,94,.07), 0 26px 50px rgba(90,74,94,.13);}
+.result .big{font-size:52px;font-weight:900;}
+.result .emoji{font-size:56px;}
+.result p{color:var(--ink-soft);font-weight:700;margin:10px 0 22px;}
+.result .ctrl-btn{margin:4px;}
+
+/* ---------- matching game ---------- */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:620px;margin:0 auto;}
+.mcol{display:grid;gap:12px;}
+.mcard{
+  border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:16px;
+  padding:16px 10px;border-radius:18px;background:var(--white);color:var(--ink);
+  box-shadow:0 4px 0 rgba(90,74,94,.10);transition:all .18s;border:3px solid transparent;
+}
+.mcard.zh{font-family:'Noto Serif SC',serif;font-size:26px;}
+.mcard:hover{transform:translateY(-3px);}
+.mcard.sel{border-color:var(--lav-deep);background:var(--lav);transform:translateY(-3px);}
+.mcard.done{background:var(--mint);color:var(--mint-deep);border-color:var(--mint-deep);cursor:default;pointer-events:none;animation:pop .4s ease;}
+.mcard.done .sub{color:var(--mint-deep);}
+.mcard .sub{display:block;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;color:var(--ink-soft);margin-top:2px;}
+.match-status{text-align:center;font-weight:900;font-size:16px;min-height:26px;margin-bottom:16px;}
+.match-status.good{color:var(--mint-deep);}
+.match-status.bad{color:var(--pink-deep);}
+
+footer{text-align:center;color:var(--ink-soft);font-weight:700;font-size:13px;padding:20px 0;position:relative;z-index:1;}
+
+@media (max-width:520px){
+  .fc-zh{font-size:64px;}
+  .quiz-q-zh{font-size:56px;}
+  .flashcard{height:260px;}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-blobs">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+</div>
+<div class="floating-ch" style="top:12%;left:6%;font-size:64px;animation-delay:-1s;">你</div>
+<div class="floating-ch" style="top:60%;left:3%;font-size:48px;animation-delay:-4s;">好</div>
+<div class="floating-ch" style="top:20%;right:5%;font-size:72px;animation-delay:-2s;">猫</div>
+<div class="floating-ch" style="top:70%;right:8%;font-size:52px;animation-delay:-6s;">家</div>
+<div class="floating-ch" style="top:42%;left:12%;font-size:44px;animation-delay:-7s;">爱</div>
+<div class="floating-ch" style="top:85%;right:25%;font-size:56px;animation-delay:-3s;">狗</div>
+
+<main>
+  <header>
+    <div class="logo-zh">汉字乐园</div>
+    <h1>Повторение иероглифов</h1>
+    <p>6 уроков · карточки · викторина · игра «Найди пару» 💛</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab t-cards active" data-mode="cards"><span class="dot" style="background:var(--pink-deep);"></span>Карточки</button>
+    <button class="tab t-quiz" data-mode="quiz"><span class="dot" style="background:var(--lav-deep);"></span>Викторина</button>
+    <button class="tab t-match" data-mode="match"><span class="dot" style="background:var(--mint-deep);"></span>Найди пару</button>
+  </div>
+
+  <div class="lessons" id="lessonChips"></div>
+
+  <!-- FLASHCARDS -->
+  <section class="mode show" id="mode-cards">
+    <div class="card-stage">
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+        <div class="progress-text" id="progText"></div>
+      </div>
+      <div class="flashcard" id="flashcard">
+        <div class="fc-inner">
+          <div class="fc-face fc-front">
+            <span class="fc-lesson-tag" id="cardTag">Урок 1</span>
+            <span class="fc-hint">нажми 🔄</span>
+            <div class="fc-zh" id="cardZh"></div>
+            <div class="fc-pinyin" id="cardPy"></div>
+          </div>
+          <div class="fc-face fc-back">
+            <div class="fc-ru" id="cardRu"></div>
+            <div class="fc-zh-back" id="cardZhBack"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-controls">
+        <button class="ctrl-btn" id="btnPrev">← Назад</button>
+        <button class="ctrl-btn" id="btnFlip">🔄 Перевернуть</button>
+        <button class="ctrl-btn" id="btnNext">Далее →</button>
+      </div>
+      <div class="card-controls">
+        <button class="ctrl-btn know" id="btnKnow">✅ Знаю</button>
+        <button class="ctrl-btn primary" id="btnShuffle">🔀 Перемешать</button>
+        <button class="ctrl-btn dont" id="btnDont">🤔 Надо повторить</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="mode" id="mode-quiz">
+    <div id="quizPlay">
+      <div class="quiz-box">
+        <div class="quiz-top">
+          <span id="quizCount">Вопрос 1 из 10</span>
+          <span class="quiz-score">⭐ <span id="quizScore">0</span></span>
+        </div>
+        <div class="quiz-q-zh" id="quizZh"></div>
+        <div class="quiz-q-pinyin" id="quizPy"></div>
+        <div class="quiz-opts" id="quizOpts"></div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <button class="quiz-next" id="quizNext">Дальше →</button>
+      </div>
+    </div>
+    <div id="quizResult" style="display:none;"></div>
+  </section>
+
+  <!-- MATCH -->
+  <section class="mode" id="mode-match">
+    <div id="matchPlay">
+      <div class="match-status" id="matchStatus">Найди пару: иероглиф и перевод 💫</div>
+      <div class="match-grid">
+        <div class="mcol" id="matchZh"></div>
+        <div class="mcol" id="matchRu"></div>
+      </div>
+      <div style="text-align:center;margin-top:22px;">
+        <button class="ctrl-btn primary" id="matchRestart">🔀 Новый раунд</button>
+      </div>
+    </div>
+    <div id="matchResult" style="display:none;"></div>
+  </section>
+
+  <footer>учим китайский с любовью · 加油 (цзяю — удачи!) 🌸</footer>
+</main>
+
+<script>
+/* ================= DATA ================= */
+const LESSONS = [
+  {title:"Приветствия", color:"c0", words:[
+    {zh:"你",py:"nǐ",ru:"ты"},
+    {zh:"好",py:"hǎo",ru:"хорошо"},
+    {zh:"你好",py:"nǐ hǎo",ru:"привет"},
+    {zh:"吗",py:"ma",ru:"вопросительная частица"},
+    {zh:"我",py:"wǒ",ru:"я"},
+    {zh:"很",py:"hěn",ru:"очень"},
+  ]},
+  {title:"Имя и страна", color:"c1", words:[
+    {zh:"叫",py:"jiào",ru:"звать; называться"},
+    {zh:"什么",py:"shénme",ru:"что?"},
+    {zh:"是",py:"shì",ru:"быть"},
+    {zh:"哪",py:"nǎ",ru:"который?"},
+    {zh:"国",py:"guó",ru:"страна"},
+    {zh:"人",py:"rén",ru:"человек"},
+    {zh:"中国",py:"Zhōngguó",ru:"Китай"},
+    {zh:"英国",py:"Yīngguó",ru:"Великобритания"},
+    {zh:"美国",py:"Měiguó",ru:"США"},
+  ]},
+  {title:"Дом и город", color:"c2", words:[
+    {zh:"家",py:"jiā",ru:"дом"},
+    {zh:"在",py:"zài",ru:"находиться в/на"},
+    {zh:"哪儿",py:"nǎr",ru:"где?"},
+    {zh:"北京",py:"Běijīng",ru:"Пекин"},
+    {zh:"上海",py:"Shànghǎi",ru:"Шанхай"},
+    {zh:"香港",py:"Xiānggǎng",ru:"Гонконг"},
+    {zh:"他",py:"tā",ru:"он"},
+  ]},
+  {title:"В доме", color:"c3", words:[
+    {zh:"房子",py:"fángzi",ru:"дом (здание)"},
+    {zh:"大",py:"dà",ru:"большой"},
+    {zh:"个",py:"gè",ru:"счётное слово"},
+    {zh:"房间",py:"fángjiān",ru:"комната"},
+    {zh:"厨房",py:"chúfáng",ru:"кухня"},
+    {zh:"七",py:"qī",ru:"семь"},
+    {zh:"八",py:"bā",ru:"восемь"},
+    {zh:"九",py:"jiǔ",ru:"девять"},
+    {zh:"十",py:"shí",ru:"десять"},
+  ]},
+  {title:"Семья", color:"c4", words:[
+    {zh:"这",py:"zhè",ru:"это"},
+    {zh:"那",py:"nà",ru:"то"},
+    {zh:"爸爸",py:"bàba",ru:"папа"},
+    {zh:"妈妈",py:"māma",ru:"мама"},
+    {zh:"哥哥",py:"gēge",ru:"старший брат"},
+    {zh:"姐姐",py:"jiějie",ru:"старшая сестра"},
+    {zh:"不",py:"bù",ru:"не; нет"},
+  ]},
+  {title:"Питомцы и числа", color:"c5", words:[
+    {zh:"有",py:"yǒu",ru:"иметь"},
+    {zh:"猫",py:"māo",ru:"кошка"},
+    {zh:"狗",py:"gǒu",ru:"собака"},
+    {zh:"只",py:"zhī",ru:"счётное слово"},
+    {zh:"小",py:"xiǎo",ru:"маленький"},
+    {zh:"一",py:"yī",ru:"один"},
+    {zh:"二",py:"èr",ru:"два"},
+    {zh:"两",py:"liǎng",ru:"два (с счётными)"},
+    {zh:"三",py:"sān",ru:"три"},
+    {zh:"四",py:"sì",ru:"четыре"},
+    {zh:"五",py:"wǔ",ru:"пять"},
+    {zh:"六",py:"liù",ru:"шесть"},
+  ]},
+];
+
+/* ================= STATE ================= */
+let currentLesson = 0; // 0..5 or -1 = all
+let deck = [];         // flashcard deck {word, lessonIdx}
+let cardIdx = 0;
+
+function buildDeck(){
+  deck = [];
+  const lessons = currentLesson === -1 ? LESSONS.map((_,i)=>i) : [currentLesson];
+  lessons.forEach(li=>{
+    LESSONS[li].words.forEach(w=>deck.push({...w, li}));
+  });
+}
+function shuffleArr(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+/* ================= LESSON CHIPS ================= */
+const chipsEl = document.getElementById('lessonChips');
+function renderChips(){
+  chipsEl.innerHTML = '';
+  const mk = (idx,label)=>{
+    const b=document.createElement('button');
+    b.className='chip '+(currentLesson===idx?'active c'+(idx===-1?3:idx):'');
+    if(idx===-1) b.classList.add('active');
+    b.textContent=label;
+    b.onclick=()=>{currentLesson=idx;renderChips();buildDeck();cardIdx=0;renderCard();startQuiz();startMatch();};
+    chipsEl.appendChild(b);
+  };
+  mk(-1,'🌈 Все уроки');
+  LESSONS.forEach((l,i)=>mk(i,`${i+1}. ${l.title}`));
+}
+renderChips();
+
+/* ================= TABS ================= */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.querySelectorAll('.mode').forEach(m=>m.classList.remove('show'));
+    document.getElementById('mode-'+t.dataset.mode).classList.add('show');
+  };
+});
+
+/* ================= FLASHCARDS ================= */
+const flashcard=document.getElementById('flashcard');
+function renderCard(){
+  if(deck.length===0) return;
+  const c=deck[cardIdx];
+  flashcard.classList.remove('flipped');
+  setTimeout(()=>{
+    document.getElementById('cardZh').textContent=c.zh;
+    document.getElementById('cardPy').textContent=c.py;
+    document.getElementById('cardRu').textContent=c.ru;
+    document.getElementById('cardZhBack').textContent=c.zh;
+    const tag=document.getElementById('cardTag');
+    tag.textContent='Урок '+(c.li+1)+' · '+LESSONS[c.li].title;
+    tag.className='fc-lesson-tag tag'+c.li;
+  }, flashcard.classList.contains('flipped')?300:0);
+  document.getElementById('progFill').style.width=((cardIdx+1)/deck.length*100)+'%';
+  document.getElementById('progText').textContent=`Карточка ${cardIdx+1} из ${deck.length}`;
+}
+flashcard.onclick=()=>flashcard.classList.toggle('flipped');
+document.getElementById('btnFlip').onclick=()=>flashcard.classList.toggle('flipped');
+document.getElementById('btnPrev').onclick=()=>{cardIdx=(cardIdx-1+deck.length)%deck.length;renderCard();};
+document.getElementById('btnNext').onclick=()=>{cardIdx=(cardIdx+1)%deck.length;renderCard();};
+document.getElementById('btnShuffle').onclick=()=>{shuffleArr(deck);cardIdx=0;renderCard();};
+document.getElementById('btnKnow').onclick=()=>{
+  deck.splice(cardIdx,1);
+  if(deck.length===0){finishCards(true);return;}
+  if(cardIdx>=deck.length)cardIdx=0;
+  renderCard();
+};
+document.getElementById('btnDont').onclick=()=>{cardIdx=(cardIdx+1)%deck.length;renderCard();};
+function finishCards(allKnown){
+  document.getElementById('progText').textContent='🎉 Все карточки изучены!';
+  document.getElementById('progFill').style.width='100%';
+}
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('mode-cards').classList.contains('show'))return;
+  if(e.key==='ArrowRight')document.getElementById('btnNext').click();
+  if(e.key==='ArrowLeft')document.getElementById('btnPrev').click();
+  if(e.key===' '){e.preventDefault();flashcard.classList.toggle('flipped');}
+});
+
+/* ================= QUIZ ================= */
+let qDeck=[], qIdx=0, qScore=0;
+const quizResultEl=document.getElementById('quizResult');
+function startQuiz(){
+  qDeck=shuffleArr(deck.slice());
+  qIdx=0;qScore=0;
+  quizResultEl.style.display='none';
+  document.getElementById('quizPlay').style.display='block';
+  nextQuestion();
+}
+function nextQuestion(){
+  if(qIdx>=Math.min(10,qDeck.length)){showQuizResult();return;}
+  const c=qDeck[qIdx];
+  document.getElementById('quizCount').textContent=`Вопрос ${qIdx+1} из ${Math.min(10,qDeck.length)}`;
+  document.getElementById('quizScore').textContent=qScore;
+  document.getElementById('quizZh').textContent=c.zh;
+  document.getElementById('quizPy').textContent=c.py;
+  document.getElementById('quizFeedback').textContent='';
+  document.getElementById('quizNext').classList.remove('show');
+
+  // 4 options: correct + 3 random distinct
+  const distractors=shuffleArr(deck.filter(w=>w.zh!==c.zh)).slice(0,3);
+  const opts=shuffleArr([c,...distractors]);
+  const box=document.getElementById('quizOpts');
+  box.innerHTML='';
+  opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt';
+    b.innerHTML=`<span class="key">${['А','Б','В','Г'][i]}</span>${o.ru}`;
+    b.onclick=()=>answerQuiz(b,o,c,opts);
+    box.appendChild(b);
+  });
+}
+function answerQuiz(btn,o,c,opts){
+  const buttons=document.querySelectorAll('#quizOpts .opt');
+  buttons.forEach(b=>b.disabled=true);
+  const fb=document.getElementById('quizFeedback');
+  if(o.zh===c.zh){
+    btn.classList.add('correct');
+    qScore++;
+    fb.textContent='✅ Правильно! 真棒！';
+    fb.style.color='var(--mint-deep)';
+  }else{
+    btn.classList.add('wrong');
+    buttons.forEach(b=>{if(b.textContent.includes(c.ru))b.classList.add('correct');});
+    fb.textContent=`❌ Правильный ответ: «${c.ru}»`;
+    fb.style.color='var(--pink-deep)';
+  }
+  document.getElementById('quizScore').textContent=qScore;
+  qIdx++;
+  const n=document.getElementById('quizNext');
+  n.classList.add('show');
+  n.textContent = qIdx>=Math.min(10,qDeck.length) ? '🏁 Результат' : 'Дальше →';
+  n.onclick=()=>nextQuestion();
+}
+function showQuizResult(){
+  document.getElementById('quizPlay').style.display='none';
+  const total=Math.min(10,qDeck.length);
+  const pct=qScore/total;
+  let emoji,msg;
+  if(pct===1){emoji='🏆';msg='Идеально! Ты настоящий мастер иероглифов!';}
+  else if(pct>=0.8){emoji='🌟';msg='Отличный результат! Почти всё знаешь!';}
+  else if(pct>=0.6){emoji='💪';msg='Хорошо! Ещё немного практики — и будет идеально.';}
+  else{emoji='🌱';msg='Не расстраивайся! Повтори карточки и попробуй снова.';}
+  quizResultEl.style.display='block';
+  quizResultEl.innerHTML=`<div class="result">
+    <div class="emoji">${emoji}</div>
+    <div class="big">${qScore} / ${total}</div>
+    <p>${msg}</p>
+    <button class="ctrl-btn primary" onclick="startQuiz()">🔄 Играть снова</button>
+    <button class="ctrl-btn" onclick="document.querySelector('.tab.t-cards').click()">📇 К карточкам</button>
+  </div>`;
+}
+
+/* ================= MATCH GAME ================= */
+let mSelected=null, mPairs=0, mTotal=0, mLock=false, mWrong=0;
+const matchResultEl=document.getElementById('matchResult');
+function startMatch(){
+  matchResultEl.style.display='none';
+  document.getElementById('matchPlay').style.display='block';
+  document.getElementById('matchStatus').textContent='Найди пару: иероглиф и перевод 💫';
+  document.getElementById('matchStatus').className='match-status';
+  mSelected=null;mPairs=0;mWrong=0;mLock=false;
+  const pool=shuffleArr(deck.slice()).slice(0,6);
+  mTotal=pool.length;
+  const zhCol=shuffleArr(pool.slice());
+  const ruCol=shuffleArr(pool.slice());
+  const zhEl=document.getElementById('matchZh');
+  const ruEl=document.getElementById('matchRu');
+  zhEl.innerHTML='';ruEl.innerHTML='';
+  zhCol.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='mcard zh';
+    b.dataset.zh=c.zh;
+    b.innerHTML=`${c.zh}<span class="sub">${c.py}</span>`;
+    b.onclick=()=>pickCard(b);
+    zhEl.appendChild(b);
+  });
+  ruCol.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='mcard';
+    b.dataset.zh=c.zh;
+    b.textContent=c.ru;
+    b.onclick=()=>pickCard(b);
+    ruEl.appendChild(b);
+  });
+}
+function pickCard(b){
+  if(mLock||b.classList.contains('done')||b.classList.contains('sel'))return;
+  b.classList.add('sel');
+  if(!mSelected){mSelected=b;return;}
+  const first=mSelected;
+  if(first.dataset.zh===b.dataset.zh && first!==b){
+    first.classList.remove('sel');b.classList.remove('sel');
+    first.classList.add('done');b.classList.add('done');
+    mSelected=null;mPairs++;
+    const st=document.getElementById('matchStatus');
+    st.textContent=`Совпадение! ✨ Осталось: ${mTotal-mPairs}`;
+    st.className='match-status good';
+    if(mPairs===mTotal){
+      document.getElementById('matchPlay').style.display='none';
+      matchResultEl.style.display='block';
+      const errNote=mWrong===0?'и без единой ошибки! 🎯':`ошибок: ${mWrong} — тоже хорошо!`;
+      matchResultEl.innerHTML=`<div class="result">
+        <div class="emoji">🎉</div>
+        <div class="big">Все пары найдены!</div>
+        <p>Отличная память, ${errNote}</p>
+        <button class="ctrl-btn primary" onclick="startMatch()">🔄 Новый раунд</button>
+      </div>`;
+    }
+  }else{
+    mWrong++;mLock=true;
+    const st=document.getElementById('matchStatus');
+    st.textContent='Не совпало… попробуй ещё раз 💭';
+    st.className='match-status bad';
+    setTimeout(()=>{
+      first.classList.remove('sel');b.classList.remove('sel');
+      mSelected=null;mLock=false;
+    },650);
+  }
+}
+document.getElementById('matchRestart').onclick=startMatch;
+
+/* ================= INIT ================= */
+buildDeck();
+renderCard();
+startQuiz();
+startMatch();
+</script>
+</body>
+</html>
